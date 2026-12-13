@@ -1,0 +1,597 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Interactive To-Do List</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen font-sans text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white text-center py-8 shadow-md">
+
+        <h1 class="text-3xl font-bold">To-Do List</h1>
+
+        <p class="mt-2 text-blue-100">Organize your tasks</p>
+
+    </header>
+
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto p-6">
+
+        <!-- Task Statistics -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+
+            <div class="bg-white p-5 rounded-xl shadow text-center">
+
+                <h3 class="text-gray-500 font-medium">Total Tasks</h3>
+
+                <p id="total-count" class="text-3xl font-bold text-blue-600 mt-2">5</p>
+
+            </div>
+
+
+            <div class="bg-white p-5 rounded-xl shadow text-center">
+
+                <h3 class="text-gray-500 font-medium">Pending Tasks</h3>
+
+                <p id="pending-count" class="text-3xl font-bold text-orange-500 mt-2">4</p>
+
+            </div>
+
+
+            <div class="bg-white p-5 rounded-xl shadow text-center">
+
+                <h3 class="text-gray-500 font-medium">Completed Tasks</h3>
+
+                <p id="completed-count" class="text-3xl font-bold text-green-600 mt-2">1</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Flex Container -->
+        <div class="flex flex-col md:flex-row gap-6 items-start">
+
+
+            <!-- Add Task Container -->
+            <section class="bg-white p-6 rounded-xl shadow-md flex-1 w-full">
+
+                <h2 class="text-xl font-bold mb-5">Add a New Task</h2>
+
+
+                <form id="task-form" class="space-y-4">
+
+                    <!-- Task Name -->
+                    <div>
+
+                        <label for="task-name" class="block font-medium mb-2">
+                            Task Name
+                        </label>
+
+                        <input type="text" id="task-name"
+                            placeholder="Enter your task"
+                            required
+                            class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+                    </div>
+
+
+                    <!-- Due Date -->
+                    <div>
+
+                        <label for="task-date" class="block font-medium mb-2">
+                            Due Date
+                        </label>
+
+                        <input type="date" id="task-date"
+                            class="w-full border border-gray-300 rounded-lg p-3">
+
+                    </div>
+
+
+                    <!-- Priority -->
+                    <div>
+
+                        <label for="task-priority" class="block font-medium mb-2">
+                            Priority
+                        </label>
+
+                        <select id="task-priority"
+                            class="w-full border border-gray-300 rounded-lg p-3 bg-white">
+
+                            <option value="low">Low</option>
+
+                            <option value="medium" selected>Medium</option>
+
+                            <option value="high">High</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Add Button -->
+                    <button type="submit"
+                        class="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition">
+
+                        + Add Task
+
+                    </button>
+
+                </form>
+
+
+                <!-- Feedback Message -->
+                <p id="feedback" class="text-green-600 font-medium mt-4 hidden"></p>
+
+            </section>
+
+
+
+            <!-- My Tasks Container -->
+            <section class="bg-white p-6 rounded-xl shadow-md flex-1 w-full">
+
+                <div class="flex justify-between items-center mb-5">
+
+                    <h2 class="text-xl font-bold">My Tasks</h2>
+
+                    <span id="pending-label"
+                        class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">
+                        4 Pending
+                    </span>
+
+                </div>
+
+
+                <ul id="task-list" class="space-y-4">
+
+                </ul>
+
+
+                <p id="empty-pending" class="text-gray-400 text-center py-6 hidden">
+                    No pending tasks. Great job!
+                </p>
+
+            </section>
+
+
+
+            <!-- Completed Tasks Container -->
+            <section class="bg-white p-6 rounded-xl shadow-md flex-1 w-full">
+
+                <div class="flex justify-between items-center mb-5">
+
+                    <h2 class="text-xl font-bold">Completed Tasks</h2>
+
+                    <span id="completed-label"
+                        class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+                        1 Done
+                    </span>
+
+                </div>
+
+
+                <ul id="completed-list" class="space-y-4">
+
+                </ul>
+
+
+                <p id="empty-completed" class="text-gray-400 text-center py-6 hidden">
+                    No completed tasks yet.
+                </p>
+
+            </section>
+
+
+        </div>
+
+    </main>
+
+
+
+    <!-- Footer -->
+    <footer class="text-center bg-gray-800 text-white py-4 mt-8">
+
+        <p>&copy; 2026 My To-Do List</p>
+
+    </footer>
+
+
+
+    <!-- JavaScript -->
+    <script>
+
+        // 1. Get HTML Elements
+
+        const taskForm = document.getElementById("task-form");
+
+        const taskName = document.getElementById("task-name");
+
+        const taskDate = document.getElementById("task-date");
+
+        const taskPriority = document.getElementById("task-priority");
+
+        const taskList = document.getElementById("task-list");
+
+        const completedList = document.getElementById("completed-list");
+
+        const feedback = document.getElementById("feedback");
+
+
+        // 2. Get Tasks From Local Storage
+
+        let tasks = JSON.parse(localStorage.getItem("myTasks")) || [
+
+            {
+                id: 1,
+                name: "Create Exercise folder",
+                date: "",
+                priority: "medium",
+                completed: false
+            },
+
+            {
+                id: 2,
+                name: "Complete HTML exercise",
+                date: "",
+                priority: "high",
+                completed: false
+            },
+
+            {
+                id: 3,
+                name: "Study JavaScript",
+                date: "",
+                priority: "high",
+                completed: false
+            },
+
+            {
+                id: 4,
+                name: "Practice coding",
+                date: "",
+                priority: "low",
+                completed: false
+            },
+
+            {
+                id: 5,
+                name: "Styling with Tailwind",
+                date: "",
+                priority: "medium",
+                completed: true
+            }
+
+        ];
+
+
+        // 3. Save Tasks
+
+        function saveTasks() {
+
+            localStorage.setItem("myTasks", JSON.stringify(tasks));
+
+        }
+
+
+
+        // 4. Add New Task
+
+        taskForm.addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const newTask = {
+
+                id: Date.now(),
+
+                name: taskName.value.trim(),
+
+                date: taskDate.value,
+
+                priority: taskPriority.value,
+
+                completed: false
+
+            };
+
+
+            if (newTask.name === "") {
+
+                alert("Please enter a task name!");
+
+                return;
+
+            }
+
+
+            tasks.push(newTask);
+
+            saveTasks();
+
+            displayTasks();
+
+            taskForm.reset();
+
+            showFeedback("Task added successfully!");
+
+        });
+
+
+
+        // 5. Display Tasks
+
+        function displayTasks() {
+
+            taskList.innerHTML = "";
+
+            completedList.innerHTML = "";
+
+
+            tasks.forEach(function(task) {
+
+                // Create List Item
+                const li = document.createElement("li");
+
+                li.className = "flex flex-col gap-3 border-b pb-4";
+
+
+                // Task Information Container
+                const taskContainer = document.createElement("div");
+
+                taskContainer.className = "flex items-start gap-3";
+
+
+                // Checkbox
+                const checkbox = document.createElement("input");
+
+                checkbox.type = "checkbox";
+
+                checkbox.checked = task.completed;
+
+                checkbox.className = "w-5 h-5 mt-1 accent-blue-600 cursor-pointer";
+
+
+                // Task Name
+                const label = document.createElement("label");
+
+                label.textContent = task.name;
+
+                label.className = "font-medium break-all flex-1 cursor-pointer";
+
+
+                if (task.completed) {
+
+                    label.classList.add("line-through", "text-gray-400");
+
+                }
+
+
+                // Priority Badge
+                const priorityBadge = document.createElement("span");
+
+                priorityBadge.textContent = task.priority.toUpperCase();
+
+                priorityBadge.className = "text-xs font-bold px-2 py-1 rounded";
+
+
+                if (task.priority === "high") {
+
+                    priorityBadge.classList.add("bg-red-100", "text-red-600");
+
+                }
+
+                else if (task.priority === "medium") {
+
+                    priorityBadge.classList.add("bg-yellow-100", "text-yellow-700");
+
+                }
+
+                else {
+
+                    priorityBadge.classList.add("bg-green-100", "text-green-700");
+
+                }
+
+
+                // Task Date
+                const dateText = document.createElement("p");
+
+                dateText.className = "text-sm text-gray-500 mt-2";
+
+
+                if (task.date) {
+
+                    dateText.textContent = "Due: " + task.date;
+
+                }
+
+                else {
+
+                    dateText.textContent = "No due date";
+
+                }
+
+
+                // Append Task Information
+                taskContainer.appendChild(checkbox);
+
+                taskContainer.appendChild(label);
+
+                taskContainer.appendChild(priorityBadge);
+
+
+                li.appendChild(taskContainer);
+
+                li.appendChild(dateText);
+
+
+
+                // 6. Complete or Undo Task
+
+                checkbox.addEventListener("change", function() {
+
+                    task.completed = checkbox.checked;
+
+                    saveTasks();
+
+                    displayTasks();
+
+                });
+
+
+
+                // 7. Delete Task Button
+
+                const deleteButton = document.createElement("button");
+
+                deleteButton.textContent = "Delete Task";
+
+                deleteButton.className =
+                    "text-red-500 hover:text-red-700 text-sm font-semibold self-start";
+
+
+                deleteButton.addEventListener("click", function() {
+
+                    const confirmDelete = confirm(
+                        "Are you sure you want to delete this task?"
+                    );
+
+
+                    if (confirmDelete) {
+
+                        tasks = tasks.filter(function(item) {
+
+                            return item.id !== task.id;
+
+                        });
+
+
+                        saveTasks();
+
+                        displayTasks();
+
+                        showFeedback("Task deleted successfully!");
+
+                    }
+
+                });
+
+
+                li.appendChild(deleteButton);
+
+
+
+                // Move Task To Correct Container
+
+                if (task.completed) {
+
+                    completedList.appendChild(li);
+
+                }
+
+                else {
+
+                    taskList.appendChild(li);
+
+                }
+
+            });
+
+
+
+            // 8. Update Task Statistics
+
+            updateStatistics();
+
+        }
+
+
+
+        // 9. Update Statistics
+
+        function updateStatistics() {
+
+            const total = tasks.length;
+
+
+            const completed = tasks.filter(function(task) {
+
+                return task.completed;
+
+            }).length;
+
+
+            const pending = total - completed;
+
+
+            document.getElementById("total-count").textContent = total;
+
+            document.getElementById("pending-count").textContent = pending;
+
+            document.getElementById("completed-count").textContent = completed;
+
+
+            document.getElementById("pending-label").textContent =
+                pending + " Pending";
+
+
+            document.getElementById("completed-label").textContent =
+                completed + " Done";
+
+
+            // Show Empty Messages
+
+            document.getElementById("empty-pending").classList.toggle(
+                "hidden", pending !== 0
+            );
+
+
+            document.getElementById("empty-completed").classList.toggle(
+                "hidden", completed !== 0
+            );
+
+        }
+
+
+
+        // 10. Display Feedback Message
+
+        function showFeedback(message) {
+
+            feedback.textContent = message;
+
+            feedback.classList.remove("hidden");
+
+
+            setTimeout(function() {
+
+                feedback.classList.add("hidden");
+
+            }, 3000);
+
+        }
+
+
+
+        // 11. Display Tasks When Page Opens
+
+        displayTasks();
+
+
+    </script>
+
+</body>
+
+</html>
+```
